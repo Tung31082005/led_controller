@@ -26,6 +26,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tungnguyen.ledmatrix
         INFOPLIST_FILE: LedMatrixApp/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_INCLUDE_PATHS: "$(SRCROOT)/../rust-core/include"
         HEADER_SEARCH_PATHS: "$(SRCROOT)/../rust-core/include"
         LIBRARY_SEARCH_PATHS: "$(SRCROOT)/../rust-core/target/aarch64-apple-ios/release"
