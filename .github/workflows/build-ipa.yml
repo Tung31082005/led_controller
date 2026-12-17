@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-ipa:
     runs-on: macos-latest
@@ -50,3 +53,13 @@ jobs:
         with:
           name: LedMatrixApp-ipa
           path: LedMatrixApp.ipa
+
+      - name: Publish public GitHub Release IPA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest LedMatrixApp.ipa --clobber
+          else
+            gh release create latest LedMatrixApp.ipa --title "LedMatrixApp Latest Build" --notes "Automated unsigned IPA for TrollStore (iOS 15+)"
+          fi
