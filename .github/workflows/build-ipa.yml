@@ -1,0 +1,52 @@
+name: Build Unsigned iOS IPA (Rust + SwiftUI)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust iOS target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Build Rust static library (aarch64-apple-ios)
+        working-directory: rust-core
+        run: cargo build --release --target aarch64-apple-ios
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project and build unsigned .app
+        working-directory: ios-app
+        run: |
+          xcodegen generate
+          xcodebuild -project LedMatrixApp.xcodeproj \
+            -scheme LedMatrixApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release-iphoneos" \
+            clean build
+
+      - name: Package unsigned IPA for TrollStore
+        run: |
+          mkdir -p Payload
+          cp -R ios-app/build/Release-iphoneos/LedMatrixApp.app Payload/
+          zip -qry LedMatrixApp.ipa Payload
+
+      - name: Upload LedMatrixApp.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LedMatrixApp-ipa
+          path: LedMatrixApp.ipa

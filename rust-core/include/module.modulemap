@@ -1,0 +1,4 @@
+module LedMatrixCore {
+    header "ledmatrix_core.h"
+    export *
+}

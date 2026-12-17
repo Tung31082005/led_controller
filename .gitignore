@@ -1,0 +1,6 @@
+rust-core/target/
+ios-app/build/
+ios-app/*.xcodeproj/
+Payload/
+*.ipa
+.DS_Store
